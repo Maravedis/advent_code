@@ -24,7 +24,7 @@
                    :resource-paths ["test-inputs"]}})
 
 ; To install z3:
-; clone https://github.com/Z3Prover/z3
+; clone https://github.com/Z3Prover/z3, check out tag z3-4.15.4
 ; run: `python scripts/mk_make.py --java`, then `cd build; make`, then `sudo make install`
 ; then install into local maven:
 ; mvn install:install-file -Dfile=/usr/lib/com.microsoft.z3.jar -DgroupId=com.microsoft -DartifactId=z3 -Dversion=4.15.4 -Dpackaging=jar -DgeneratePom=true
