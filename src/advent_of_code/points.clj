@@ -1,7 +1,7 @@
 (ns advent-of-code.points
-  (:require [advent-of-code.points :as p]
-            [clojure.core.reducers :as r]
-            [clojure.data.priority-map :refer [priority-map]]))
+  (:require 
+   [clojure.core.reducers :as r]
+   [clojure.data.priority-map :refer [priority-map]]))
 
 (def origin [0 0])
 (def N [-1 0])
@@ -37,10 +37,10 @@
    [1 0]  "S"
    [0 -1] "W"})
 
-(def caret-dirs {\^ p/N
-                 \> p/E
-                 \v p/S
-                 \< p/W})
+(def caret-dirs {\^ N
+                 \> E
+                 \v S
+                 \< W})
 
 (defn ->grid
   "takes a 2D array and return a map of {[x y] value}"
@@ -93,10 +93,10 @@
    Plays fast and lose, might explode."
   [[a b] [c d] dir]
   (condp = dir
-    p/N (take-while #(>= (first %) c) (iterate #(p/move % dir) [a b]))
-    p/S (take-while #(<= (first %) c) (iterate #(p/move % dir) [a b]))
-    p/W (take-while #(>= (second %) d) (iterate #(p/move % dir) [a b]))
-    p/E (take-while #(<= (second %) d) (iterate #(p/move % dir) [a b]))))
+    N (take-while #(>= (first %) c) (iterate #(move % dir) [a b]))
+    S (take-while #(<= (first %) c) (iterate #(move % dir) [a b]))
+    W (take-while #(>= (second %) d) (iterate #(move % dir) [a b]))
+    E (take-while #(<= (second %) d) (iterate #(move % dir) [a b]))))
 
 (defn extract-line
   "Given a 2d vector grid, extract a line of length n, from orig into direction.
@@ -133,7 +133,7 @@
     (if (empty? open)
       (persistent! region)
       (recur (reduce conj! region open)
-             (->> (mapcat #(p/neighbours % pred) open)
+             (->> (mapcat #(neighbours % pred) open)
                   (remove #(or (region %) (not (grid %)))))))))
 
 (defn traceback
@@ -147,7 +147,7 @@
   "Compute the optimal path from start to end, creating neighbors with neighbors-pred and using heuristic-fn.
    If only given a grid, starts and end, defaults to neighbors being the above neightbors functions with walls `#` and heuristic being manhattan.
    If no paths, returns `:blocked`. Rebuilds the path."
-  ([grid start end] (a-star start end (fn [p] (p/neighbours p #(when-let [v (grid %)] (not= v \#)))) manhattan))
+  ([grid start end] (a-star start end (fn [p] (neighbours p #(when-let [v (grid %)] (not= v \#)))) manhattan))
   ([start end neighbors-pred heuristic-fn]
    (loop [open      (priority-map start 0)
           came-from (transient {})
@@ -165,7 +165,7 @@
 
 (defn a-star-score
   "Same as above but only gives back the number of steps necessary between start and end."
-  ([grid start end] (a-star-score start end (fn [p] (p/neighbours p #(when-let [v (grid %)] (not= v \#)))) manhattan))
+  ([grid start end] (a-star-score start end (fn [p] (neighbours p #(when-let [v (grid %)] (not= v \#)))) manhattan))
   ([start end neighbors-pred heuristic-fn]
    (loop [open   (priority-map start 0)
           gscore (transient {start 0})]
